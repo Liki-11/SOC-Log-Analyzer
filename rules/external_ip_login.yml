@@ -1,0 +1,29 @@
+title: Successful Login From External IP
+id: 9f3b6a1a-1c2a-4e3f-a1b4-0001000bf005
+status: experimental
+description: >
+  Detects a successful interactive or network login (Event 4624) from an IP
+  address outside the organisation's internal ranges. In environments without
+  a VPN or remote-work policy this is highly suspicious; elsewhere it becomes
+  a baseline signal used to enrich other alerts.
+author: Naim (chefxx1)
+date: 2026/04/13
+references:
+  - https://attack.mitre.org/techniques/T1133/
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4624
+  filter:
+    IpAddress: 'not in (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16)'
+  condition: selection AND filter
+falsepositives:
+  - Legitimate remote workers authenticating without going through the VPN
+  - Cloud health-check or SSO probes originating from a public IP
+level: medium
+tags:
+  - attack.initial_access
+  - attack.t1133
+x-soc-analyzer-impl: detect_external_ip_login

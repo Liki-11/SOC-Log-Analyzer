@@ -1,0 +1,29 @@
+title: After-Hours Login From External or Privileged Context
+id: 9f3b6a1a-1c2a-4e3f-a1b4-0001000bf003
+status: experimental
+description: >
+  Detects successful logins (Event 4624) outside business hours or on weekends,
+  when the source IP is external OR the account is privileged. Legitimate
+  employees rarely log in at 3 AM; attackers operating from different time
+  zones often do.
+author: Naim (chefxx1)
+date: 2026/04/13
+references:
+  - https://attack.mitre.org/techniques/T1078/
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4624
+  filter:
+    Hour: 'outside 07:00-19:00 OR weekend'
+  condition: selection AND (external_ip OR privileged_account)
+falsepositives:
+  - On-call engineers intentionally working after hours
+  - Scheduled maintenance jobs run by service accounts
+level: medium
+tags:
+  - attack.defense_evasion
+  - attack.t1078
+x-soc-analyzer-impl: detect_after_hours_login

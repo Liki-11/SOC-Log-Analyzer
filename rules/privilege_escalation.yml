@@ -1,0 +1,35 @@
+title: Privileged Group Membership Change
+id: 9f3b6a1a-1c2a-4e3f-a1b4-0001000bf004
+status: experimental
+description: >
+  Detects any user being added to a privileged group (Administrators,
+  Domain Admins, Enterprise Admins, Schema Admins). Escalates to CRITICAL
+  when the user account was created within 10 minutes of being added — the
+  classic "create a backdoor admin" sequence.
+author: Naim (chefxx1)
+date: 2026/04/13
+references:
+  - https://attack.mitre.org/techniques/T1098/
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4732
+    GroupName:
+      - Administrators
+      - Domain Admins
+      - Enterprise Admins
+      - Schema Admins
+  correlation:
+    with_event: 4720
+    within: 10m
+  condition: selection
+falsepositives:
+  - Planned admin onboarding documented in a change ticket
+level: high
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1098
+x-soc-analyzer-impl: detect_privilege_escalation

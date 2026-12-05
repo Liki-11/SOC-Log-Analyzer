@@ -1,0 +1,29 @@
+title: Brute Force Login Attempts
+id: 9f3b6a1a-1c2a-4e3f-a1b4-0001000bf001
+status: experimental
+description: >
+  Detects a burst of failed logins (Event 4625) from a single source IP
+  targeting the same username — the classic password-guessing pattern.
+  Escalates to CRITICAL if a successful login from the same IP/user follows.
+author: Naim (chefxx1)
+date: 2026/04/13
+references:
+  - https://attack.mitre.org/techniques/T1110/
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4625
+  timeframe: 10m
+  condition: selection | count() by IpAddress, TargetUserName >= 5
+falsepositives:
+  - Legitimate users mistyping passwords repeatedly after a password reset
+  - Automated test scripts against a staging account
+level: high
+tags:
+  - attack.credential_access
+  - attack.t1110
+# Implementation binding: maps this Sigma rule to the Python detector.
+# In a full pySigma pipeline this would be compiled to SPL/KQL/etc.
+x-soc-analyzer-impl: detect_brute_force
